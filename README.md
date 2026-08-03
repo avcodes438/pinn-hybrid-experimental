@@ -16,13 +16,11 @@ The contribution is a principled weighting scheme between physics and data losse
 pinn-hybrid-experimental/
 ├── src/
 │   ├── data_assimilation.py    # Uncertainty-weighted data loss
-│   ├── measurement_loaders.py  # 4D-flow MRI and Doppler readers
 │   └── realtime_inference.py   # Quantized inference for sub-second eval
-├── configs/                    # Per-patient, per-modality configs
-├── experiments/                # De-identified measurement bundles
-├── notebooks/                  # Figure & table notebooks
-├── scripts/                    # Train, evaluate, benchmark
-└── data/                       # Pointers to Zenodo (gitignored)
+├── configs/                    # (empty)
+├── experiments/                # (empty)
+├── notebooks/                  # (empty)
+└── scripts/                    # (empty)
 ```
 
 ## Method
@@ -35,28 +33,34 @@ L = λ_pde · L_NS  +  λ_bc · L_BC  +  Σ_k (1 / σ_k²) · ||u_θ(x_k) − ū
 
 where `(x_k, ū_k, σ_k)` is the k-th measurement (location, value, standard deviation). The inverse-variance weighting matches the Bayesian interpretation of measurements as Gaussian observations of the true field, and removes the need to hand-tune a single global `λ_data`.
 
-## Reproducing the results
+## Status
+
+This repository contains the **method components** for the paper's hybrid formulation, not a
+runnable reproduction pipeline.
+
+| Component | State |
+|---|---|
+| Uncertainty-weighted data-assimilation loss (`src/data_assimilation.py`) | Implemented |
+| Real-time inference wrapper (`src/realtime_inference.py`) | Implemented |
+| Measurement loaders (4D-flow MRI, Doppler) | Not implemented |
+| Training and benchmark scripts | Not implemented |
+| Configs, notebooks, figures | Not present |
+
+The core PINN implementation lives in [VascuPINN](https://github.com/avcodes438/vascupinn),
+which is itself a reference implementation rather than the code used for the published results.
 
 ```bash
-git clone --recurse-submodules https://github.com/avcodes438/pinn-hybrid-experimental.git
+git clone https://github.com/avcodes438/pinn-hybrid-experimental.git
 cd pinn-hybrid-experimental
 python -m venv .venv && source .venv/bin/activate
-pip install -r vascupinn/requirements.txt
 pip install -r requirements.txt
-
-# Download de-identified measurement bundles
-python scripts/download_data.py
-
-# Train per-patient models
-bash scripts/train_all_patients.sh
-
-# Reproduce real-time inference benchmark
-python scripts/benchmark_inference.py --device cuda
 ```
 
 ## Data availability
 
-All measurements used in the paper are de-identified per IRB protocol and released on Zenodo. The download script in `scripts/download_data.py` retrieves the latest released bundle. Patient identifiers in the paper map to bundle IDs as documented in `data/PATIENT_MAPPING.md`.
+No measurement data is released in this repository. The clinical measurements referenced in the
+paper are not publicly available here, and no dataset release is currently published. Anyone
+seeking the underlying data should contact the author directly.
 
 ## Citation
 
